@@ -1,0 +1,35 @@
+# Node/Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.db
+*.db-shm
+*.db-wal
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+*.secrets.json
+
+# Infra outputs
+infra/app-registrations/output/*.json
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Logs
+*/.logs/*
+*.log
+
+# Runtime files
+.run/

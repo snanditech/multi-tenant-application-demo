@@ -1,0 +1,26 @@
+{
+  "naming": {
+    "prefix": "mt-jwt-demo"
+  },
+  "tenants": {
+    "tenantA": {
+      "tenantId": "5d92641f-44f2-4ae8-8a0e-649d9accd515",
+      "tokenEnv": "GRAPH_TOKEN_TENANT_A"
+    },
+    "tenantB": {
+      "tenantId": "81f786a7-9e30-4bcd-b923-bccc6b025cb6",
+      "tokenEnv": "GRAPH_TOKEN_TENANT_B"
+    }
+  },
+  "frontend": {
+    "redirectUris": [
+      "http://localhost:4200"
+    ]
+  },
+  "secrets": {
+    "app2ClientSecret": {
+      "displayName": "tenant-a-api-client-secret",
+      "validityInMonths": 12
+    }
+  }
+}

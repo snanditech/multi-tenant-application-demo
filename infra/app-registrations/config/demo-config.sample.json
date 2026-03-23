@@ -1,0 +1,26 @@
+{
+  "naming": {
+    "prefix": "mt-jwt-demo"
+  },
+  "tenants": {
+    "tenantA": {
+      "tenantId": "<TENANT_A_ID>",
+      "tokenEnv": "GRAPH_TOKEN_TENANT_A"
+    },
+    "tenantB": {
+      "tenantId": "<TENANT_B_ID>",
+      "tokenEnv": "GRAPH_TOKEN_TENANT_B"
+    }
+  },
+  "frontend": {
+    "redirectUris": [
+      "http://localhost:4200"
+    ]
+  },
+  "secrets": {
+    "app2ClientSecret": {
+      "displayName": "tenant-a-api-client-secret",
+      "validityInMonths": 12
+    }
+  }
+}

@@ -1,0 +1,25 @@
+<main class="shell">
+  <section class="card">
+    <h1>Tenant A Angular Frontend (App 1)</h1>
+    <p>Use this app to test JWT-based access control across Tenant A and Tenant B APIs.</p>
+
+    <div class="actions">
+      <button type="button" (click)="login()">Sign In</button>
+      <button type="button" (click)="callApp2Records()">Call App 2 (Tenant A API)</button>
+      <button type="button" (click)="callApp2ProxyToApp3()">Call App 2 -> App 3</button>
+      <button type="button" (click)="callApp4Records()">Call App 4 (Tenant B API 2)</button>
+    </div>
+
+    <p class="identity" *ngIf="account">Signed in as: {{ account.username }}</p>
+
+    <div class="error" *ngIf="error">
+      <h3>Error</h3>
+      <pre>{{ error }}</pre>
+    </div>
+
+    <div class="result" *ngIf="response">
+      <h3>Response</h3>
+      <pre>{{ response | json }}</pre>
+    </div>
+  </section>
+</main>

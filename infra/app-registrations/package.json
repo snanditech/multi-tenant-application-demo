@@ -1,0 +1,9 @@
+{
+  "name": "entra-app-registration-automation",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "create": "node ./scripts/create-app-registrations.mjs --config ./config/demo-config.sample.json --output ./output/app-registrations.generated.json"
+  }
+}

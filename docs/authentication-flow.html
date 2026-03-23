@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multi-Tenant JWT Demo - Authentication Flow</title>
+  <style>
+    body {
+      font-family: Calibri, Arial, sans-serif;
+      line-height: 1.45;
+      margin: 28px;
+      color: #1f2937;
+    }
+    h1, h2, h3 {
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: 28px;
+      margin-top: 0;
+    }
+    h2 {
+      font-size: 20px;
+      margin-top: 22px;
+      border-bottom: 1px solid #d1d5db;
+      padding-bottom: 4px;
+    }
+    h3 {
+      font-size: 16px;
+      margin-top: 18px;
+    }
+    p, li {
+      font-size: 12.5pt;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 11.5pt;
+    }
+    th, td {
+      border: 1px solid #cbd5e1;
+      padding: 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+    }
+    .small {
+      font-size: 10.5pt;
+      color: #475569;
+    }
+    .diagram-wrap {
+      border: 1px solid #cbd5e1;
+      padding: 10px;
+      margin-top: 12px;
+      background: #fafafa;
+    }
+    .diagram {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    code {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-size: 10.5pt;
+    }
+  </style>
+</head>
+<body>
+  <h1>Multi-Tenant JWT Access Control Demo</h1>
+  <p><b>Document purpose:</b> explain the end-to-end authentication and authorization flow for the demo solution with Tenant A and Tenant B Microsoft Entra ID tenants.</p>
+  <p class="small"><b>Date:</b> 2026-03-23</p>
+
+  <h2>1. Demo Scope</h2>
+  <ul>
+    <li><b>App 1:</b> Tenant A Angular Frontend (SPA)</li>
+    <li><b>App 2:</b> Tenant A .NET Backend API</li>
+    <li><b>App 3:</b> Tenant B .NET Backend API 1</li>
+    <li><b>App 4:</b> Tenant B .NET Backend API 2</li>
+  </ul>
+  <p><b>Required access paths:</b></p>
+  <ul>
+    <li>App 1 calls App 2 (<code>api-a.read</code> delegated scope)</li>
+    <li>App 2 calls App 3 (<code>TenantB.Api1.Access</code> app role with client credentials)</li>
+    <li>App 1 calls App 4 (<code>api-b2.read</code> delegated scope)</li>
+  </ul>
+
+  <h2>2. Authentication Flow Diagram</h2>
+  <div class="diagram-wrap">
+    <img class="diagram" src="authentication-flow-diagram.png" alt="Authentication flow diagram across Tenant A and Tenant B" />
+  </div>
+
+  <h2>3. Detailed Authentication Perspective</h2>
+
+  <h3>Flow A: App 1 (Tenant A SPA) -> App 2 (Tenant A API)</h3>
+  <ol>
+    <li>User signs in via Tenant A identity platform using MSAL in the SPA.</li>
+    <li>SPA acquires an access token for scope <code>api://APP2_CLIENT_ID/api-a.read</code>.</li>
+    <li>SPA sends bearer token to App 2 endpoint <code>/api/tenant-a/records</code>.</li>
+    <li>App 2 validates JWT signature, <code>aud</code>, <code>tid</code>, and scope <code>api-a.read</code>.</li>
+  </ol>
+
+  <h3>Flow B: App 2 (Tenant A API) -> App 3 (Tenant B API 1)</h3>
+  <ol>
+    <li>App 2 receives a valid user call and invokes downstream API 1 in Tenant B.</li>
+    <li>App 2 uses client credentials (client ID + secret) to request app-only token from Tenant A endpoint.</li>
+    <li>Requested scope is <code>APP3_CLIENT_ID/.default</code>.</li>
+    <li>Token includes app role <code>TenantB.Api1.Access</code> assigned to App 2 service principal in Tenant B.</li>
+    <li>App 3 validates <code>aud</code>, allowed tenants, and role claim before returning data.</li>
+  </ol>
+
+  <h3>Flow C: App 1 (Tenant A SPA) -> App 4 (Tenant B API 2)</h3>
+  <ol>
+    <li>SPA requests token with delegated scope <code>api://APP4_CLIENT_ID/api-b2.read</code>.</li>
+    <li>User/admin consent enables cross-tenant delegated access.</li>
+    <li>SPA calls App 4 endpoint <code>/api/tenant-b-2/records</code> with bearer token.</li>
+    <li>App 4 validates <code>aud</code>, <code>tid</code>, and scope <code>api-b2.read</code>.</li>
+  </ol>
+
+  <h2>4. Authorization Matrix</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Source</th>
+        <th>Target</th>
+        <th>Token Type</th>
+        <th>Claim Checked in API</th>
+        <th>Policy Name</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>App 1</td>
+        <td>App 2</td>
+        <td>Delegated user token</td>
+        <td><code>scp</code> contains <code>api-a.read</code></td>
+        <td><code>RequireApiAReadScope</code></td>
+      </tr>
+      <tr>
+        <td>App 2</td>
+        <td>App 3</td>
+        <td>App-only (client credentials)</td>
+        <td><code>roles</code> contains <code>TenantB.Api1.Access</code></td>
+        <td><code>RequireTenantAApiRole</code></td>
+      </tr>
+      <tr>
+        <td>App 1</td>
+        <td>App 4</td>
+        <td>Delegated user token</td>
+        <td><code>scp</code> contains <code>api-b2.read</code></td>
+        <td><code>RequireApiB2ReadScope</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>5. Runtime Endpoints Used in Demo</h2>
+  <ul>
+    <li>Frontend: <code>http://localhost:4200</code></li>
+    <li>App 2 API: <code>http://localhost:5002</code></li>
+    <li>App 3 API: <code>http://localhost:5003</code></li>
+    <li>App 4 API: <code>http://localhost:5004</code></li>
+  </ul>
+
+  <h2>6. Security Notes</h2>
+  <ul>
+    <li>The App 2 client secret is sensitive and should be rotated regularly.</li>
+    <li>For production, replace static secret storage with Azure Key Vault or managed identity patterns.</li>
+    <li>Restrict CORS and allowed tenants to explicit known values only.</li>
+  </ul>
+
+  <h2>7. Demo Test Checklist (Auth-Centric)</h2>
+  <ol>
+    <li>Login via App 1 and call App 2 endpoint. Expect HTTP 200.</li>
+    <li>From App 2 proxy endpoint, call App 3. Expect HTTP 200 with role-based authorization.</li>
+    <li>From App 1, call App 4 directly. Expect HTTP 200 with delegated scope authorization.</li>
+    <li>Negative test: remove required scope/role and verify HTTP 401 or 403.</li>
+  </ol>
+</body>
+</html>

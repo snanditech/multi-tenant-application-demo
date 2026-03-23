@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Authentication Flow Diagram</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: Calibri, Arial, sans-serif;
+  }
+  .frame {
+    width: 1700px;
+    height: 1000px;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+<svg width="1668" height="968" viewBox="0 0 1668 968" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Authentication flow diagram">
+  <defs>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arrowGreen" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#166534"/>
+    </marker>
+    <marker id="arrowOrange" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#9a3412"/>
+    </marker>
+  </defs>
+
+  <rect x="20" y="20" width="760" height="900" rx="16" fill="#eef2ff" stroke="#c7d2fe" stroke-width="3"/>
+  <text x="46" y="66" font-size="36" fill="#312e81" font-weight="700">Tenant A</text>
+
+  <rect x="888" y="20" width="760" height="900" rx="16" fill="#ecfeff" stroke="#bae6fd" stroke-width="3"/>
+  <text x="914" y="66" font-size="36" fill="#0e7490" font-weight="700">Tenant B</text>
+
+  <rect x="60" y="110" width="680" height="120" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="88" y="164" font-size="34" fill="#0f172a" font-weight="700">Entra ID - Tenant A</text>
+  <text x="88" y="203" font-size="22" fill="#334155">Issues delegated access tokens for App 1 user sessions</text>
+
+  <rect x="90" y="350" width="280" height="180" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="114" y="400" font-size="34" fill="#0f172a" font-weight="700">App 1</text>
+  <text x="114" y="438" font-size="24" fill="#334155">Angular SPA</text>
+  <text x="114" y="472" font-size="22" fill="#334155">http://localhost:4200</text>
+
+  <rect x="430" y="350" width="300" height="180" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="454" y="400" font-size="34" fill="#0f172a" font-weight="700">App 2</text>
+  <text x="454" y="438" font-size="24" fill="#334155">Tenant A .NET API</text>
+  <text x="454" y="472" font-size="22" fill="#334155">http://localhost:5002</text>
+
+  <rect x="928" y="110" width="680" height="120" rx="12" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+  <text x="956" y="164" font-size="34" fill="#0f172a" font-weight="700">Entra ID - Tenant B</text>
+  <text x="956" y="203" font-size="22" fill="#334155">Validates cross-tenant access and app roles</text>
+
+  <rect x="958" y="350" width="280" height="180" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="982" y="400" font-size="34" fill="#0f172a" font-weight="700">App 3</text>
+  <text x="982" y="438" font-size="24" fill="#334155">Tenant B API 1</text>
+  <text x="982" y="472" font-size="22" fill="#334155">http://localhost:5003</text>
+
+  <rect x="1288" y="350" width="320" height="180" rx="12" fill="#ffffff" stroke="#64748b" stroke-width="2"/>
+  <text x="1312" y="400" font-size="34" fill="#0f172a" font-weight="700">App 4</text>
+  <text x="1312" y="438" font-size="24" fill="#334155">Tenant B API 2</text>
+  <text x="1312" y="472" font-size="22" fill="#334155">http://localhost:5004</text>
+
+  <line x1="220" y1="350" x2="330" y2="230" stroke="#1d4ed8" stroke-width="5" marker-end="url(#arrowBlue)"/>
+  <text x="60" y="272" font-size="20" fill="#1d4ed8">(1) User sign-in + token request for App 2 scope</text>
+
+  <line x1="370" y1="440" x2="430" y2="440" stroke="#1d4ed8" stroke-width="5" marker-end="url(#arrowBlue)"/>
+  <text x="260" y="418" font-size="20" fill="#1d4ed8">(2) Token with scp=api-a.read</text>
+
+  <line x1="580" y1="350" x2="580" y2="230" stroke="#166534" stroke-width="5" marker-end="url(#arrowGreen)"/>
+  <text x="380" y="272" font-size="20" fill="#166534">(3) Client credentials token request</text>
+
+  <line x1="730" y1="440" x2="958" y2="440" stroke="#166534" stroke-width="5" marker-end="url(#arrowGreen)"/>
+  <text x="750" y="418" font-size="20" fill="#166534">(4) App token with roles=TenantB.Api1.Access</text>
+
+  <line x1="230" y1="530" x2="980" y2="230" stroke="#9a3412" stroke-width="5" marker-end="url(#arrowOrange)"/>
+  <text x="380" y="562" font-size="20" fill="#9a3412">(5) Token request for App 4 scope api-b2.read</text>
+
+  <line x1="370" y1="490" x2="1288" y2="490" stroke="#9a3412" stroke-width="5" marker-end="url(#arrowOrange)"/>
+  <text x="768" y="522" font-size="20" fill="#9a3412">(6) App 1 -> App 4 with delegated token</text>
+
+  <text x="70" y="650" font-size="28" fill="#0f172a" font-weight="700">Validation at each API</text>
+  <text x="70" y="695" font-size="22" fill="#334155">- Validate audience (aud) = own API app ID</text>
+  <text x="70" y="732" font-size="22" fill="#334155">- Validate tenant (tid) is in AllowedTenantIds</text>
+  <text x="70" y="769" font-size="22" fill="#334155">- Validate policy claim: scope (scp) or role (roles)</text>
+
+  <text x="70" y="840" font-size="22" fill="#0f172a" font-weight="700">Legend</text>
+  <text x="70" y="874" font-size="20" fill="#1d4ed8">Blue: App 1 -> App 2 delegated user token</text>
+  <text x="70" y="903" font-size="20" fill="#166534">Green: App 2 -> App 3 app-only token (client credentials)</text>
+  <text x="70" y="932" font-size="20" fill="#9a3412">Orange: App 1 -> App 4 delegated user token</text>
+</svg>
+</div>
+</body>
+</html>

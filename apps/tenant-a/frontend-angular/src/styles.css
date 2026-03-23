@@ -1,0 +1,9 @@
+:root {
+  font-family: "Segoe UI", Arial, sans-serif;
+  color: #1c2530;
+  background: linear-gradient(120deg, #eef4ff 0%, #f6fbf8 100%);
+}
+
+body {
+  margin: 0;
+}
